@@ -1,0 +1,4 @@
+trackingNumber,courierName,recipientId,arrivalTime,collectionTime,status,slotId,staffId,collectorName,collectorContact
+TRK1001,J&T Express,R001,2026-12-06T14:30:00,,STORED,S-A1,ST001,,
+TRK1002,PosLaju,R002,2026-11-25T10:15:00,,OVERDUE,S-A2,ST001,,
+TRK1003,Shopee Express,R003,2026-12-01T09:00:00,2026-12-02T17:20:00,COLLECTED,S-B1,ST002,Hairell Hanafi,013-4455667

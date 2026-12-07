@@ -1,0 +1,11 @@
+# Compiled Java files
+*.class
+bin/
+out/
+
+# IDE & OS files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

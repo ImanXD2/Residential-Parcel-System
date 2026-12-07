@@ -1,0 +1,9 @@
+slotId,location,occupied
+S-A1,Rack A - Row 1,true
+S-A2,Rack A - Row 2,true
+S-A3,Rack A - Row 3,false
+S-A4,Rack A - Row 4,false
+S-B1,Rack B - Row 1,false
+S-B2,Rack B - Row 2,false
+S-B3,Rack B - Row 3,false
+S-B4,Rack B - Row 4,false
