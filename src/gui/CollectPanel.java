@@ -14,8 +14,7 @@ public class CollectPanel extends JPanel {
     private static final Color ACCENT_BLUE = new Color(0, 102, 204);
     private static final Color STATUS_OVERDUE = new Color(185, 28, 28);
     private static final Color STATUS_COLLECTED = new Color(22, 101, 52);
-    private static final DateTimeFormatter ISO_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final DateTimeFormatter ISO_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
     // Demo placeholder matching data/parcels.csv and data/residents.csv
     private static class DemoParcel {
@@ -33,9 +32,9 @@ public class CollectPanel extends JPanel {
         String collectorContact;
 
         DemoParcel(String trackingNumber, String courierName, String recipientName,
-                   String recipientPhone, String blockUnit, String arrivalTime,
-                   String collectionTime, String status, String slotId,
-                   String handledBy, String collectorName, String collectorContact) {
+                String recipientPhone, String blockUnit, String arrivalTime,
+                String collectionTime, String status, String slotId,
+                String handledBy, String collectorName, String collectorContact) {
             this.trackingNumber = trackingNumber;
             this.courierName = courierName;
             this.recipientName = recipientName;
@@ -75,20 +74,17 @@ public class CollectPanel extends JPanel {
 
     private void loadDemoData() {
         demoParcels.put("TRK1001", new DemoParcel(
-            "TRK1001", "J&T Express", "Fazikri Afendi", "011-2233445",
-            "Block A / 01-05", "2026-12-06T14:30:00", "", "STORED",
-            "S-A1", "ST001", "", ""
-        ));
+                "TRK1001", "J&T Express", "Fazikri", "011-2233445",
+                "Block A / 01-05", "2026-12-06T14:30:00", "", "STORED",
+                "S-A1", "ST001", "", ""));
         demoParcels.put("TRK1002", new DemoParcel(
-            "TRK1002", "PosLaju", "Mohamed Fauzan", "012-3344556",
-            "Block A / 02-10", "2026-11-25T10:15:00", "", "OVERDUE",
-            "S-A2", "ST001", "", ""
-        ));
+                "TRK1002", "PosLaju", "Fauzan", "012-3344556",
+                "Block A / 02-10", "2026-11-25T10:15:00", "", "OVERDUE",
+                "S-A2", "ST001", "", ""));
         demoParcels.put("TRK1003", new DemoParcel(
-            "TRK1003", "Shopee Express", "Hairell Hanafi", "013-4455667",
-            "Block B / 03-02", "2026-12-01T09:00:00", "2026-12-02T17:20:00", "COLLECTED",
-            "S-B1", "ST002", "Hairell Hanafi", "013-4455667"
-        ));
+                "TRK1003", "Shopee Express", "Hairell", "013-4455667",
+                "Block B / 03-02", "2026-12-01T09:00:00", "2026-12-02T17:20:00", "COLLECTED",
+                "S-B1", "ST002", "Hairell Hanafi", "013-4455667"));
     }
 
     private void buildUI() {
@@ -116,7 +112,8 @@ public class CollectPanel extends JPanel {
 
         JPanel lookupHeader = new JPanel(new BorderLayout());
         lookupHeader.add(boldLabel("Tracking Number"), BorderLayout.WEST);
-        lookupHeader.add(hintLabel("*Try TRK1001 (STORED), TRK1002 (OVERDUE), or TRK1003 (COLLECTED)"), BorderLayout.EAST);
+        lookupHeader.add(hintLabel("*Try TRK1001 (STORED), TRK1002 (OVERDUE), or TRK1003 (COLLECTED)"),
+                BorderLayout.EAST);
 
         JPanel lookupInputRow = new JPanel(new BorderLayout(8, 0));
         JButton btnFind = new JButton("Find Parcel");
@@ -197,7 +194,8 @@ public class CollectPanel extends JPanel {
     }
 
     /**
-     * Allows SearchPanel or MainDashboardFrame to jump directly to a tracking number.
+     * Allows SearchPanel or MainDashboardFrame to jump directly to a tracking
+     * number.
      */
     public void loadTracking(String trackingNo) {
         String key = trackingNo == null ? "" : trackingNo.trim().toUpperCase();
@@ -235,9 +233,8 @@ public class CollectPanel extends JPanel {
         setVerificationEnabled(!alreadyCollected);
         if (alreadyCollected) {
             setFeedback(
-                "Already collected on " + parcel.collectionTime + " by " + parcel.collectorName + ".",
-                STATUS_COLLECTED
-            );
+                    "Already collected on " + parcel.collectionTime + " by " + parcel.collectorName + ".",
+                    STATUS_COLLECTED);
         } else {
             setFeedback("Enter the resident's phone number to confirm handover.", ACCENT_BLUE);
             txtVerifyPhone.requestFocusInWindow();
@@ -257,22 +254,20 @@ public class CollectPanel extends JPanel {
         String enteredPhone = txtVerifyPhone.getText().trim();
         if (enteredPhone.isEmpty()) {
             JOptionPane.showMessageDialog(
-                this,
-                "Please enter the resident's phone number before releasing the parcel.",
-                "Phone Number Required",
-                JOptionPane.WARNING_MESSAGE
-            );
+                    this,
+                    "Please enter the resident's phone number before releasing the parcel.",
+                    "Phone Number Required",
+                    JOptionPane.WARNING_MESSAGE);
             setFeedback("Verification failed: phone number is required.", STATUS_OVERDUE);
             return;
         }
 
         if (!enteredPhone.equals(activeParcel.recipientPhone)) {
             JOptionPane.showMessageDialog(
-                this,
-                "Phone number does not match the registered recipient (" + activeParcel.recipientName + ").",
-                "Verification Failed",
-                JOptionPane.ERROR_MESSAGE
-            );
+                    this,
+                    "Phone number does not match the registered recipient (" + activeParcel.recipientName + ").",
+                    "Verification Failed",
+                    JOptionPane.ERROR_MESSAGE);
             setFeedback("Verification failed: phone number mismatch.", STATUS_OVERDUE);
             return;
         }
@@ -290,9 +285,9 @@ public class CollectPanel extends JPanel {
         setVerificationEnabled(false);
 
         String message = "Parcel " + activeParcel.trackingNumber + " handed over to " + activeParcel.recipientName
-            + ".\nCollection Time: " + timestamp
-            + "\nHandled By: ST001 (Demo)"
-            + "\nShelf slot " + activeParcel.slotId + " marked FREE.";
+                + ".\nCollection Time: " + timestamp
+                + "\nHandled By: ST001 (Demo)"
+                + "\nShelf slot " + activeParcel.slotId + " marked FREE.";
         JOptionPane.showMessageDialog(this, message, "Handover Complete", JOptionPane.INFORMATION_MESSAGE);
         setFeedback("Handover recorded — slot " + activeParcel.slotId + " freed.", STATUS_COLLECTED);
     }
