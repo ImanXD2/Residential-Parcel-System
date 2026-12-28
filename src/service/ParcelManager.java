@@ -20,17 +20,17 @@ public class ParcelManager {
     // temporary : sample staff staff, residents, shelf slots n parcels
     private void seedDummyData() {
         // Sample staff (data/staff.csv)
-        Staff st001 = new Staff("ST001", "Ahmad Zaki", "012-3456789", "pass123");
-        Staff st002 = new Staff("ST002", "Nurul Huda", "013-9876543", "admin456");
+        Staff st001 = new Staff("ST001", "Admin", "012-3456789", "pass123");
+        Staff st002 = new Staff("ST002", "Mei Mei", "013-9876543", "admin456");
         staffList.add(st001);
         staffList.add(st002);
 
         // Sample residents (data/residents.csv)
-        Resident r001 = new Resident("R001", "Fazikri Afendi", "011-2233445", "A", "01-05");
-        Resident r002 = new Resident("R002", "Mohamed Fauzan", "012-3344556", "A", "02-10");
-        Resident r003 = new Resident("R003", "Hairell Hanafi", "013-4455667", "B", "03-02");
-        Resident r004 = new Resident("R004", "Muhammad Iman", "014-5566778", "B", "05-12");
-        Resident r005 = new Resident("R005", "Mei Mei", "016-6677889", "C", "04-08");
+        Resident r001 = new Resident("R001", "Fazikri", "011-2233445", "A", "01-05");
+        Resident r002 = new Resident("R002", "Fauzan", "012-3344556", "A", "02-10");
+        Resident r003 = new Resident("R003", "Hairell", "013-4455667", "B", "03-02");
+        Resident r004 = new Resident("R004", "Iman", "014-5566778", "B", "05-12");
+        Resident r005 = new Resident("R005", "Jarjit", "016-6677889", "C", "04-08");
         residents.add(r001);
         residents.add(r002);
         residents.add(r003);
@@ -126,7 +126,8 @@ public class ParcelManager {
     }
 
     /**
-     * Finds the first free shelf slot, marks it occupied, and assigns it to the parcel.
+     * Finds the first free shelf slot, marks it occupied, and assigns it to the
+     * parcel.
      */
     public ShelfSlot assignSlot(Parcel parcel) {
         for (ShelfSlot slot : slots) {
@@ -256,7 +257,8 @@ public class ParcelManager {
     }
 
     /**
-     * Marks a parcel as collected, records collector details, and frees its shelf slot.
+     * Marks a parcel as collected, records collector details, and frees its shelf
+     * slot.
      */
     public void collectParcel(String trackingNo, String collectorName, String contact, Staff staff)
             throws InvalidInputException {
@@ -326,7 +328,8 @@ public class ParcelManager {
     }
 
     /**
-     * Adds an existing parcel record during CSV loading without altering its status.
+     * Adds an existing parcel record during CSV loading without altering its
+     * status.
      */
     public void addLoadedParcel(Parcel parcel) {
         if (parcel != null) {
