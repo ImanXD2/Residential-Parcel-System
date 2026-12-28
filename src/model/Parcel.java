@@ -29,6 +29,14 @@ public class Parcel {
     }
 
     /**
+     * Creates a parcel with a specified arrival time before slot/staff assignment.
+     */
+    public Parcel(String trackingNumber, String courierName, Resident recipient, LocalDateTime arrivalTime) {
+        this(trackingNumber, courierName, recipient, arrivalTime, null,
+                ParcelStatus.STORED, null, null, "", "");
+    }
+
+    /**
      * Creates a parcel from stored parcel data.
      */
     public Parcel(String trackingNumber, String courierName, Resident recipient,

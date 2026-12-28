@@ -1,7 +1,12 @@
+package gui;
+
+import model.Staff;
+import service.ParcelManager;
+import util.FileHandler;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.TitledBorder;
 import java.awt.*;
+import java.io.File;
 
 public class MainDashboardFrame extends JFrame {
 
@@ -133,8 +138,17 @@ public class MainDashboardFrame extends JFrame {
     private void buildBanner() {
         bannerPanel.setBorder(new EmptyBorder(12, 16, 12, 16)); // Padding around banner
 
-        // -------- Left side: app title --------
-        // TODO: when assets/icons/logo.png is available, add a JLabel with ImageIcon on the WEST side.
+        // -------- Left side: logo + app title --------
+        JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
+        leftPanel.setOpaque(false);
+
+        File logoFile = new File("assets/icons/logo.png");
+        if (logoFile.exists()) {
+            ImageIcon rawIcon = new ImageIcon(logoFile.getPath());
+            Image scaled = rawIcon.getImage().getScaledInstance(42, 42, Image.SCALE_SMOOTH);
+            leftPanel.add(new JLabel(new ImageIcon(scaled)));
+        }
+
         JLabel lblTitle = new JLabel("Residential Parcel Tracking System");
             lblTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
 
@@ -149,12 +163,14 @@ public class MainDashboardFrame extends JFrame {
             titlePanel.add(lblTitle);
             titlePanel.add(lblSubtitle);
 
+        leftPanel.add(titlePanel);
+
         // -------- Right side: logged-in staff name --------
         String staffName = (currentStaff != null) ? currentStaff.getName() : "Unknown";
         JLabel lblLoggedIn = new JLabel("Logged in as: " + staffName);
             lblLoggedIn.setFont(new Font("SansSerif", Font.BOLD, 12));
 
-        bannerPanel.add(titlePanel, BorderLayout.WEST);     // Title on the left
+        bannerPanel.add(leftPanel, BorderLayout.WEST);      // Logo + title on the left
         bannerPanel.add(lblLoggedIn, BorderLayout.EAST);    // Staff name on the right
     }
 
@@ -207,56 +223,17 @@ public class MainDashboardFrame extends JFrame {
         CheckInPanel checkInPanel = new CheckInPanel(manager, currentStaff);
         cardPanel.add(checkInPanel, CARD_CHECK_IN);
 
-        // -------- Cards 2-4: placeholders until Role 4's panels are ready --------
-        // At Sync Point 1, replace these three calls with:
-        //   new CollectPanel(manager)
-        //   new SearchPanel(manager)
-        //   new ResidentPanel(manager)
-        cardPanel.add(
-            createPlaceholderPanel("Collect Parcel", "CollectPanel (Role 4) will be plugged in here."),
-            CARD_COLLECT
-        );
-        cardPanel.add(
-            createPlaceholderPanel("Search Parcels", "SearchPanel (Role 4) will be plugged in here."),
-            CARD_SEARCH
-        );
-        cardPanel.add(
-            createPlaceholderPanel("Resident Directory", "ResidentPanel (Role 4) will be plugged in here."),
-            CARD_RESIDENTS
-        );
-    }
+        // -------- Cards 2-4: Collect, Search & Resident panels (Role 4) --------
+        CollectPanel collectPanel = new CollectPanel();
+        SearchPanel searchPanel = new SearchPanel(trackingNo -> {
+            collectPanel.loadTracking(trackingNo);
+            switchPanel(CARD_COLLECT);
+        });
+        ResidentPanel residentPanel = new ResidentPanel();
 
-    // Helper that builds a "Coming Soon" panel for panels not yet developed
-    private JPanel createPlaceholderPanel(String title, String message) {
-        // Outer panel with padding + titled border
-        JPanel panel = new JPanel(new BorderLayout());
-            panel.setBorder(BorderFactory.createCompoundBorder(
-                new EmptyBorder(15, 15, 15, 15),  // Outer margin
-                new TitledBorder(title)           // Panel title border
-            ));
-
-        // -------- Centered "Coming Soon" text --------
-        JPanel centerPanel = new JPanel(new GridBagLayout()); // Centers its child
-
-            JLabel lblComingSoon = new JLabel("Coming Soon");
-                lblComingSoon.setFont(new Font("SansSerif", Font.BOLD, 22));
-
-            JLabel lblMessage = new JLabel(message);
-                lblMessage.setFont(new Font("SansSerif", Font.PLAIN, 12));
-                lblMessage.setForeground(Color.GRAY);
-
-            JPanel textPanel = new JPanel();
-                textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
-                lblComingSoon.setAlignmentX(Component.CENTER_ALIGNMENT);
-                lblMessage.setAlignmentX(Component.CENTER_ALIGNMENT);
-                textPanel.add(lblComingSoon);
-                textPanel.add(Box.createRigidArea(new Dimension(0, 8)));
-                textPanel.add(lblMessage);
-
-            centerPanel.add(textPanel);
-
-        panel.add(centerPanel, BorderLayout.CENTER);
-        return panel;
+        cardPanel.add(collectPanel, CARD_COLLECT);
+        cardPanel.add(searchPanel, CARD_SEARCH);
+        cardPanel.add(residentPanel, CARD_RESIDENTS);
     }
 
     // -------------------------------------------------------------------------
