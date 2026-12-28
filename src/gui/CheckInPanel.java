@@ -1,3 +1,12 @@
+package gui;
+
+import exception.DuplicateTrackingException;
+import exception.InvalidInputException;
+import model.Parcel;
+import model.Resident;
+import model.ShelfSlot;
+import model.Staff;
+import service.ParcelManager;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
