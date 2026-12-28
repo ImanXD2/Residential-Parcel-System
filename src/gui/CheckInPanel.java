@@ -1,30 +1,18 @@
-package gui;
-
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.function.Consumer;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class CheckInPanel extends JPanel {
 
     // -------------------------------------------------------------------------
-    // Temporary Check-In DTO (Swap for ParcelManager / Parcel later)
+    // Backend Fields (passed in from MainDashboardFrame)
     // -------------------------------------------------------------------------
 
-    public record ParcelCheckInData(
-        String trackingNumber,
-        String courierBrand,
-        String recipient,
-        String arrivalTime,
-        String collectionTime,
-        String status,
-        String handledBy,
-        String storageMode,
-        String shelfId,
-        String rackLevel
-    ) {}
+    private ParcelManager manager;          // Shared business-logic object (Role 2)
+    private Staff currentStaff;             // Staff member who logged in
 
     // -------------------------------------------------------------------------
     // Batch Timestamp State & Formatting
@@ -37,13 +25,12 @@ public class CheckInPanel extends JPanel {
     // Constructor & UI Builder
     // -------------------------------------------------------------------------
 
-    public CheckInPanel(Consumer<ParcelCheckInData> onCheckInSubmit) {
+    public CheckInPanel(ParcelManager manager, Staff currentStaff) {
+        this.manager = manager;             // Store backend reference
+        this.currentStaff = currentStaff;   // Store logged-in staff
+
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS)); // Stack rows vertically
         setBorder(new EmptyBorder(15, 20, 15, 20)); // Outer padding
-
-        // Backend defaults (Needs changing, currently just dummy data other than status)
-        String status = "STORED";
-        String handledBy = "DUMMY_STAFF";
 
         // ---------------------------------------------------------------------
         // Section 1: Parcel & Recipient Details
@@ -108,7 +95,7 @@ public class CheckInPanel extends JPanel {
         JTextField txtRecipient = addStandardRow(
             this,
             "Recipient",
-            "*Recipient info on parcel label"
+            "*Resident ID or full name"
         );
 
         // ---------------------------------------------------------------------
@@ -219,38 +206,58 @@ public class CheckInPanel extends JPanel {
             storageHeaderPanel.add(rbAuto); // Add Auto radio
         add(storageHeaderPanel);
 
-        // TODO FOR NEXT DEV: Replace these hardcoded arrays by reading from the shelf_data.txt file
-        // (e.g., parsing total shelves, shelf IDs like AB1/AB2, and how many rack levels each shelf has).
-        String[] shelfIds = {"AB1", "AB2", "CD1", "CD2"}; // Placeholder shelf IDs
-        String[] rackLevels = {"Level 0", "Level 1", "Level 2", "Level 3", "Level 4", "Level 5"}; // Placeholder rack levels
+        // -------- Build the slot dropdown from the real ShelfSlot list in ParcelManager ---------
+        // (This replaces the old hardcoded placeholder arrays.)
+        List<ShelfSlot> allSlots = manager.getSlots(); // All shelf slots loaded by Role 2
+        String[] slotIds = new String[allSlots.size()];
+        for (int i = 0; i < allSlots.size(); i++) {
+            slotIds[i] = allSlots.get(i).getSlotId(); // e.g. S-A1, S-A2
+        }
 
-        // -------- Manual storage dropdowns ---------
-        JPanel manualPanel = new JPanel(new GridLayout(1, 2, 10, 0)); // 2 side-by-side dropdowns with 10px gap
+        // -------- Manual storage dropdown ---------
+        JPanel manualPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0)); // Slot dropdown row
             manualPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35)); // Size limit
-            JComboBox<String> cbShelf = new JComboBox<>(shelfIds); // Shelf dropdown
-            JComboBox<String> cbRack = new JComboBox<>(rackLevels); // Rack level dropdown
-            manualPanel.add(cbShelf); // Add shelf dropdown
-            manualPanel.add(cbRack); // Add rack dropdown
+            JLabel lblSlot = new JLabel("Slot:"); // Small label before dropdown
+            JComboBox<String> cbSlot = new JComboBox<>(slotIds); // Slot dropdown from real data
+            manualPanel.add(lblSlot);
+            manualPanel.add(cbSlot);
 
         // -------- Auto storage display ---------
         JPanel autoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT)); // Left-aligned auto slot label
             autoPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 35)); // Size limit
-            JLabel lblAutoAssigned = new JLabel("Auto-Assigned Slot: Shelf AB1 | Level 2 (Next Available)"); // Placeholder auto output
+            JLabel lblAutoAssigned = new JLabel(); // Filled by updateAutoLabel() below
                 lblAutoAssigned.setFont(new Font("SansSerif", Font.BOLD, 13)); // Font
                 lblAutoAssigned.setForeground(new Color(0, 102, 204)); // Blue highlight colour
             autoPanel.add(lblAutoAssigned);
             autoPanel.setVisible(false); // Hidden initially since Manual is default
 
-                    rbManual.addActionListener(e -> { // Show Manual dropdowns, hide Auto label
-                        manualPanel.setVisible(true);
-                        autoPanel.setVisible(false);
-                    });
+        // Helper: find the first unoccupied slot and show it in the auto label
+        Runnable updateAutoLabel = () -> {
+            ShelfSlot nextFree = null;
+            for (ShelfSlot slot : manager.getSlots()) {
+                if (!slot.isOccupied()) {
+                    nextFree = slot; // First free slot in the list
+                    break;
+                }
+            }
+            if (nextFree == null) {
+                lblAutoAssigned.setText("Auto-Assigned Slot: No free slot available");
+            } else {
+                lblAutoAssigned.setText("Auto-Assigned Slot: " + nextFree.getSlotId()
+                    + " (" + nextFree.getLocation() + ")");
+            }
+        };
 
-                    rbAuto.addActionListener(e -> { // Show Auto label, hide Manual dropdowns
-                        manualPanel.setVisible(false);
-                        autoPanel.setVisible(true);
-                        // Future logic: Calculate next free shelf & level from text file here
-                    });
+                rbManual.addActionListener(e -> { // Show Manual dropdown, hide Auto label
+                    manualPanel.setVisible(true);
+                    autoPanel.setVisible(false);
+                });
+
+                rbAuto.addActionListener(e -> { // Show Auto label, hide Manual dropdown
+                    manualPanel.setVisible(false);
+                    autoPanel.setVisible(true);
+                    updateAutoLabel.run(); // Refresh next available slot
+                });
 
         add(manualPanel); // Add manual panel
         add(autoPanel); // Add auto panel
@@ -264,34 +271,105 @@ public class CheckInPanel extends JPanel {
         btnSubmit.setAlignmentX(Component.CENTER_ALIGNMENT); // Center inside vertical BoxLayout
         add(btnSubmit);
 
-            btnSubmit.addActionListener(e -> { // Collect values and send them out on click
+            btnSubmit.addActionListener(e -> { // Collect values and check in the parcel
+                // -------- Read the form values --------
+                String tracking = txtTracking.getText().trim();
                 String selectedCourier = "Other".equals(cbCourier.getSelectedItem()) // Use custom text if Other is chosen
                     ? txtOtherCourier.getText().trim()
                     : (String) cbCourier.getSelectedItem();
+                String recipientInput = txtRecipient.getText().trim();
+                String arrivalText = txtArrivalTime.getText().trim();
 
-                String storageMode = rbManual.isSelected() ? "Manual" : "Auto"; // Active storage mode
-                String selectedShelf = rbManual.isSelected() // Pick shelf from dropdown or auto placeholder
-                    ? (String) cbShelf.getSelectedItem()
-                    : "AB1";
-                String selectedRack = rbManual.isSelected() // Pick rack from dropdown or auto placeholder
-                    ? (String) cbRack.getSelectedItem()
-                    : "Level 2";
+                // -------- Basic empty-field check --------
+                if (tracking.isEmpty() || selectedCourier.isEmpty() || recipientInput.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Please fill in Tracking Number, Courier Brand and Recipient.",
+                        "Missing Input",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
+                }
 
-                ParcelCheckInData data = new ParcelCheckInData( // Bundle all check-in values together
-                    txtTracking.getText().trim(),
-                    selectedCourier,
-                    txtRecipient.getText().trim(),
-                    txtArrivalTime.getText().trim(),
-                    txtCollectionTime.getText().trim(),
-                    status,
-                    handledBy,
-                    storageMode,
-                    selectedShelf,
-                    selectedRack
-                );
+                try {
+                    // -------- Convert the arrival text into LocalDateTime --------
+                    LocalDateTime arrivalTime = LocalDateTime.parse(arrivalText, TIME_FORMAT);
 
-                if (onCheckInSubmit != null) { // Pass data to callback if provided
-                    onCheckInSubmit.accept(data);
+                    // -------- Match typed recipient against registered residents --------
+                    Resident recipient = null;
+                    for (Resident resident : manager.getResidents()) {
+                        if (resident.getId().equalsIgnoreCase(recipientInput)
+                                || resident.getName().equalsIgnoreCase(recipientInput)) {
+                            recipient = resident; // Match by ID or full name
+                            break;
+                        }
+                    }
+                    if (recipient == null) {
+                        JOptionPane.showMessageDialog(
+                            this,
+                            "No registered resident found for: " + recipientInput
+                                + "\nType the resident's ID or full name.",
+                            "Resident Not Found",
+                            JOptionPane.ERROR_MESSAGE
+                        );
+                        return;
+                    }
+
+                    // -------- Build the Parcel object --------
+                    Parcel parcel = new Parcel(tracking, selectedCourier, recipient, arrivalTime);
+
+                    // -------- Manual slot: attach the chosen ShelfSlot --------
+                    if (rbManual.isSelected()) {
+                        String chosenSlotId = (String) cbSlot.getSelectedItem();
+                        for (ShelfSlot slot : manager.getSlots()) {
+                            if (slot.getSlotId().equals(chosenSlotId)) {
+                                parcel.setSlot(slot); // ParcelManager.registerParcel() will occupy it
+                                break;
+                            }
+                        }
+                    }
+
+                    // -------- Register through ParcelManager (validates duplicates/inputs) --------
+                    manager.registerParcel(parcel, currentStaff);
+
+                    // -------- Confirmation popup --------
+                    String slotText = (parcel.getSlot() != null)
+                        ? parcel.getSlot().getSlotId() + " (" + parcel.getSlot().getLocation() + ")"
+                        : "Not assigned";
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Parcel " + tracking + " checked in successfully."
+                            + "\nRecipient: " + recipient.getName()
+                            + "\nSlot: " + slotText,
+                        "Check-In Successful",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+
+                    // -------- Reset the form for the next parcel --------
+                    txtTracking.setText("");
+                    txtRecipient.setText("");
+                    txtCollectionTime.setText("Not Collected");
+                } catch (DuplicateTrackingException ex) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Duplicate Tracking Number",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                } catch (InvalidInputException ex) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        ex.getMessage(),
+                        "Invalid Input",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Check-in failed: " + ex.getMessage(),
+                        "Check-In Error",
+                        JOptionPane.ERROR_MESSAGE
+                    );
                 }
             });
     }
@@ -329,11 +407,12 @@ public class CheckInPanel extends JPanel {
         SwingUtilities.invokeLater(() -> { // Run Swing UI setup on the Event Dispatch Thread
             JFrame testFrame = new JFrame("Test - CheckInPanel"); // Temporary test window
             testFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // Exit app when window closes
-            testFrame.setSize(520, 560); // Window dimensions
+            testFrame.setSize(520, 620); // Window dimensions
 
-            CheckInPanel panel = new CheckInPanel(submitted -> { // Create panel and print submitted data
-                System.out.println("Checked in: " + submitted);
-            });
+            ParcelManager manager = new ParcelManager(); // Seeded manager while waiting for Role 2
+            Staff staff = manager.authenticateStaff("ST001", "pass123"); // Test logged-in staff
+
+            CheckInPanel panel = new CheckInPanel(manager, staff); // Real panel with backend references
 
             testFrame.add(panel); // Add panel to test window
             testFrame.setVisible(true); // Show window
