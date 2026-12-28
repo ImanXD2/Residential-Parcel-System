@@ -1,3 +1,5 @@
+package gui;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,13 +11,13 @@ public class ResidentPanel extends JPanel {
 
     private final List<String[]> residents = new ArrayList<>();
     private final JTextField txtQuery = new JTextField(20);
-    private final JComboBox<String> cbBlockFilter = new JComboBox<>(new String[] {"ALL", "A", "B", "C"});
+    private final JComboBox<String> cbBlockFilter = new JComboBox<>(new String[] { "ALL", "A", "B", "C" });
     private final DefaultTableModel tableModel;
     private final JTable table;
     private final JLabel lblCount = new JLabel();
 
     public ResidentPanel() {
-        String[] columns = {"User ID", "Name", "Phone Number", "Block", "Unit Number"};
+        String[] columns = { "User ID", "Name", "Phone Number", "Block", "Unit Number" };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -31,11 +33,11 @@ public class ResidentPanel extends JPanel {
 
     private void loadDemoData() {
         // Exact rows from data/residents.csv
-        residents.add(new String[] {"R001", "Fazikri Afendi", "011-2233445", "A", "01-05"});
-        residents.add(new String[] {"R002", "Mohamed Fauzan", "012-3344556", "A", "02-10"});
-        residents.add(new String[] {"R003", "Hairell Hanafi", "013-4455667", "B", "03-02"});
-        residents.add(new String[] {"R004", "Muhammad Iman", "014-5566778", "B", "05-12"});
-        residents.add(new String[] {"R005", "Mei Mei", "016-6677889", "C", "04-08"});
+        residents.add(new String[] { "R001", "Fazikri", "011-2233445", "A", "01-05" });
+        residents.add(new String[] { "R002", "Fauzan", "012-3344556", "A", "02-10" });
+        residents.add(new String[] { "R003", "Hairell", "013-4455667", "B", "03-02" });
+        residents.add(new String[] { "R004", "Iman", "014-5566778", "B", "05-12" });
+        residents.add(new String[] { "R005", "Jarjit", "016-6677889", "C", "04-08" });
     }
 
     private void buildUI() {
@@ -59,9 +61,8 @@ public class ResidentPanel extends JPanel {
 
         JPanel filterBar = new JPanel(new BorderLayout(8, 0));
         filterBar.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(210, 210, 210)),
-            new EmptyBorder(6, 10, 6, 10)
-        ));
+                BorderFactory.createLineBorder(new Color(210, 210, 210)),
+                new EmptyBorder(6, 10, 6, 10)));
 
         JPanel filterLeft = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         filterLeft.add(new JLabel("Search (ID / Name / Phone / Unit):"));
@@ -125,10 +126,10 @@ public class ResidentPanel extends JPanel {
         for (String[] r : residents) {
             boolean blockOk = "ALL".equals(block) || r[3].equalsIgnoreCase(block);
             boolean textOk = q.isEmpty()
-                || r[0].toLowerCase().contains(q)
-                || r[1].toLowerCase().contains(q)
-                || r[2].toLowerCase().contains(q)
-                || r[4].toLowerCase().contains(q);
+                    || r[0].toLowerCase().contains(q)
+                    || r[1].toLowerCase().contains(q)
+                    || r[2].toLowerCase().contains(q)
+                    || r[4].toLowerCase().contains(q);
             if (blockOk && textOk) {
                 matches.add(r);
             }
@@ -148,11 +149,10 @@ public class ResidentPanel extends JPanel {
         for (String[] existing : residents) {
             if (existing[0].equalsIgnoreCase(created[0])) {
                 JOptionPane.showMessageDialog(
-                    this,
-                    "User ID " + created[0] + " already exists.",
-                    "Duplicate Resident ID",
-                    JOptionPane.ERROR_MESSAGE
-                );
+                        this,
+                        "User ID " + created[0] + " already exists.",
+                        "Duplicate Resident ID",
+                        JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
@@ -164,11 +164,10 @@ public class ResidentPanel extends JPanel {
         int viewRow = table.getSelectedRow();
         if (viewRow < 0) {
             JOptionPane.showMessageDialog(
-                this,
-                "Select a resident row to edit.",
-                "No Selection",
-                JOptionPane.WARNING_MESSAGE
-            );
+                    this,
+                    "Select a resident row to edit.",
+                    "No Selection",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
         String selectedId = String.valueOf(tableModel.getValueAt(viewRow, 0));

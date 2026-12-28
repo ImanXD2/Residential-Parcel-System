@@ -1,3 +1,5 @@
+package gui;
+
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +26,10 @@ public class SearchPanel extends JPanel {
     private final JPanel filterCardPanel = new JPanel(filterCardLayout);
 
     private final JTextField txtTracking = new JTextField(18);
-    private final JComboBox<String> cbBlock = new JComboBox<>(new String[] {"ALL", "A", "B", "C"});
+    private final JComboBox<String> cbBlock = new JComboBox<>(new String[] { "ALL", "A", "B", "C" });
     private final JTextField txtUnit = new JTextField(10);
-    private final JComboBox<String> cbStatus = new JComboBox<>(new String[] {"ALL", "STORED", "OVERDUE", "COLLECTED"});
+    private final JComboBox<String> cbStatus = new JComboBox<>(
+            new String[] { "ALL", "STORED", "OVERDUE", "COLLECTED" });
 
     private final DefaultTableModel tableModel;
     private final JTable table;
@@ -40,8 +43,8 @@ public class SearchPanel extends JPanel {
         this.onOpenInCollect = onOpenInCollect;
 
         String[] columns = {
-            "Tracking No", "Courier", "Recipient", "Block", "Unit",
-            "Shelf Slot", "Arrival Time", "Collection Time", "Status", "Handled By"
+                "Tracking No", "Courier", "Recipient", "Block", "Unit",
+                "Shelf Slot", "Arrival Time", "Collection Time", "Status", "Handled By"
         };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -59,16 +62,16 @@ public class SearchPanel extends JPanel {
     private void loadDemoData() {
         // Exact rows from data/parcels.csv joined with data/residents.csv
         demoRows.add(new String[] {
-            "TRK1001", "J&T Express", "Fazikri Afendi", "A", "01-05",
-            "S-A1", "2026-12-06T14:30:00", "-", "STORED", "ST001"
+                "TRK1001", "J&T Express", "Fazikri", "A", "01-05",
+                "S-A1", "2026-12-06T14:30:00", "-", "STORED", "ST001"
         });
         demoRows.add(new String[] {
-            "TRK1002", "PosLaju", "Mohamed Fauzan", "A", "02-10",
-            "S-A2", "2026-11-25T10:15:00", "-", "OVERDUE", "ST001"
+                "TRK1002", "PosLaju", "Fauzan", "A", "02-10",
+                "S-A2", "2026-11-25T10:15:00", "-", "OVERDUE", "ST001"
         });
         demoRows.add(new String[] {
-            "TRK1003", "Shopee Express", "Hairell Hanafi", "B", "03-02",
-            "S-B1", "2026-12-01T09:00:00", "2026-12-02T17:20:00", "COLLECTED", "ST002"
+                "TRK1003", "Shopee Express", "Hairell", "B", "03-02",
+                "S-B1", "2026-12-01T09:00:00", "2026-12-02T17:20:00", "COLLECTED", "ST002"
         });
     }
 
@@ -128,9 +131,8 @@ public class SearchPanel extends JPanel {
 
         JPanel filterBar = new JPanel(new BorderLayout(8, 0));
         filterBar.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(210, 210, 210)),
-            new EmptyBorder(4, 8, 4, 8)
-        ));
+                BorderFactory.createLineBorder(new Color(210, 210, 210)),
+                new EmptyBorder(4, 8, 4, 8)));
         filterBar.add(filterCardPanel, BorderLayout.CENTER);
 
         JPanel actionBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 4));
@@ -155,8 +157,7 @@ public class SearchPanel extends JPanel {
         table.getColumnModel().getColumn(8).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(
-                JTable tbl, Object value, boolean isSelected, boolean hasFocus, int row, int col
-            ) {
+                    JTable tbl, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
                 Component c = super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, col);
                 setHorizontalAlignment(SwingConstants.CENTER);
                 setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -214,11 +215,10 @@ public class SearchPanel extends JPanel {
             int row = table.getSelectedRow();
             if (row < 0) {
                 JOptionPane.showMessageDialog(
-                    this,
-                    "Select a parcel row first.",
-                    "No Selection",
-                    JOptionPane.WARNING_MESSAGE
-                );
+                        this,
+                        "Select a parcel row first.",
+                        "No Selection",
+                        JOptionPane.WARNING_MESSAGE);
                 return;
             }
             String trackingNo = String.valueOf(tableModel.getValueAt(row, 0));
@@ -226,11 +226,11 @@ public class SearchPanel extends JPanel {
                 onOpenInCollect.accept(trackingNo);
             } else {
                 JOptionPane.showMessageDialog(
-                    this,
-                    "Selected parcel: " + trackingNo + "\nWire SearchPanel(callback) in MainDashboardFrame to switch to CollectPanel.",
-                    "Handover Shortcut",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
+                        this,
+                        "Selected parcel: " + trackingNo
+                                + "\nWire SearchPanel(callback) in MainDashboardFrame to switch to CollectPanel.",
+                        "Handover Shortcut",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
         });
     }
@@ -285,9 +285,8 @@ public class SearchPanel extends JPanel {
         }
 
         lblCount.setText(String.format(
-            "Showing %d parcel(s)  —  %d Stored  |  %d Overdue  |  %d Collected",
-            rows.size(), stored, overdue, collected
-        ));
+                "Showing %d parcel(s)  —  %d Stored  |  %d Overdue  |  %d Collected",
+                rows.size(), stored, overdue, collected));
     }
 
     public static void main(String[] args) {
