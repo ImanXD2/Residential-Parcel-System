@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Represents a staff member who operates the parcel system.
- */
 public class Staff extends Person {
     private String password;
 
@@ -18,9 +15,6 @@ public class Staff extends Person {
         return password != null && this.password.equals(password);
     }
 
-    /**
-     * Logs the staff member out.
-     */
     public void logout() {
         System.out.println("Staff logged out: " + id + " (" + name + ")");
     }

@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Represents a resident who receives parcels.
- */
 public class Resident extends Person {
     private String block;
     private String unitNumber;

@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Represents a storage shelf slot.
- */
 public class ShelfSlot {
     private String slotId;
     private String location;

@@ -1,8 +1,5 @@
 package model;
 
-/**
- * Base class for people registered in the parcel tracking system.
- */
 public abstract class Person {
     protected String id;
     protected String name;

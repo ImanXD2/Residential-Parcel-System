@@ -3,9 +3,6 @@ package model;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Represents a parcel tracked by the system.
- */
 public class Parcel {
     private static final long OVERDUE_MONTHS = 3;
 
@@ -20,17 +17,11 @@ public class Parcel {
     private String collectorName;
     private String collectorContact;
 
-    /**
-     * Creates a parcel and sets its arrival time to the current time.
-     */
     public Parcel(String trackingNumber, String courierName, Resident recipient, ShelfSlot slot, Staff handledBy) {
         this(trackingNumber, courierName, recipient, LocalDateTime.now(), null,
                 ParcelStatus.STORED, slot, handledBy, "", "");
     }
 
-    /**
-     * Creates a parcel from stored parcel data.
-     */
     public Parcel(String trackingNumber, String courierName, Resident recipient,
                   LocalDateTime arrivalTime, LocalDateTime collectionTime,
                   ParcelStatus status, ShelfSlot slot, Staff handledBy,
@@ -47,9 +38,6 @@ public class Parcel {
         this.collectorContact = collectorContact;
     }
 
-    /**
-     * Returns the number of days the parcel has been in storage.
-     */
     public long getStorageDays() {
         if (arrivalTime == null) {
             return 0;
@@ -58,9 +46,6 @@ public class Parcel {
         return ChronoUnit.DAYS.between(arrivalTime, endTime);
     }
 
-    /**
-     * Checks whether an uncollected parcel is overdue.
-     */
     public boolean isOverdue() {
         if (status == ParcelStatus.COLLECTED || arrivalTime == null) {
             return false;
